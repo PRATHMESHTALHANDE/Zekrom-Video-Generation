@@ -1,0 +1,19 @@
+{
+  "workflow_version": "1.0.0",
+  "mode": "t2i",
+  "params": {
+    "checkpoint": ["1", "ckpt_name"],
+    "positive": ["2", "text"],
+    "negative": ["3", "text"],
+    "width": ["4", "width"],
+    "height": ["4", "height"],
+    "seed": ["5", "seed"],
+    "steps": ["5", "steps"],
+    "cfg": ["5", "cfg"],
+    "sampler_name": ["5", "sampler_name"],
+    "scheduler": ["5", "scheduler"],
+    "filename_prefix": ["7", "filename_prefix"]
+  },
+  "output_node_id": "7",
+  "output_kind": "image"
+}

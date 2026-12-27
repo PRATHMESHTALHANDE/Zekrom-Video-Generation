@@ -1,0 +1,26 @@
+{
+  "workflow_version": "1.0.0",
+  "mode": "t2v",
+  "params": {
+    "checkpoint": ["1", "ckpt_name"],
+    "positive": ["2", "text"],
+    "negative": ["3", "text"],
+    "context_length": ["4", "context_length"],
+    "context_overlap": ["4", "context_overlap"],
+    "closed_loop": ["4", "closed_loop"],
+    "motion_module": ["5", "model_name"],
+    "motion_scale": ["5", "motion_scale"],
+    "width": ["6", "width"],
+    "height": ["6", "height"],
+    "frames": ["6", "batch_size"],
+    "seed": ["7", "seed"],
+    "steps": ["7", "steps"],
+    "cfg": ["7", "cfg"],
+    "sampler_name": ["7", "sampler_name"],
+    "scheduler": ["7", "scheduler"],
+    "fps": ["9", "frame_rate"],
+    "filename_prefix": ["9", "filename_prefix"]
+  },
+  "output_node_id": "9",
+  "output_kind": "video"
+}

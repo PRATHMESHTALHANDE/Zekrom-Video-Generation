@@ -1,0 +1,57 @@
+{
+  "note": "All v1 entries use .safetensors exclusively (no pickle .ckpt/.pt). SHA-256 values are recorded on download when null; supply -VerifyHash to enforce after pinning.",
+  "models": [
+    {
+      "id": "counterfeit-v3-fp16",
+      "display_name": "Counterfeit-V3.0 (Anime SD 1.5, FP16)",
+      "style": "anime",
+      "kind": "checkpoint",
+      "tier": "v1-default",
+      "filename": "Counterfeit-V3.0_fp16.safetensors",
+      "target_subdir": "models/checkpoints",
+      "url": "https://huggingface.co/gsdf/Counterfeit-V3.0/resolve/main/Counterfeit-V3.0_fp16.safetensors",
+      "approx_size_gb": 2.13,
+      "sha256": null,
+      "format": "safetensors"
+    },
+    {
+      "id": "realistic-vision-v6-fp16",
+      "display_name": "Realistic Vision V6.0 B1 (Photoreal SD 1.5, FP16)",
+      "style": "realistic",
+      "kind": "checkpoint",
+      "tier": "v1-optional",
+      "filename": "Realistic_Vision_V6.0_NV_B1_fp16.safetensors",
+      "target_subdir": "models/checkpoints",
+      "url": "https://huggingface.co/SG161222/Realistic_Vision_V6.0_B1_noVAE/resolve/main/Realistic_Vision_V6.0_NV_B1_fp16.safetensors",
+      "approx_size_gb": 2.13,
+      "sha256": null,
+      "format": "safetensors"
+    },
+    {
+      "id": "animatediff-v3-sd15",
+      "display_name": "AnimateDiff v3 Motion Module (SD 1.5, Safetensors)",
+      "style": "all",
+      "kind": "motion_module",
+      "tier": "v1-default",
+      "filename": "v3_sd15_mm.safetensors",
+      "target_subdir": "models/animatediff_models",
+      "url": "https://huggingface.co/guoyww/animatediff/resolve/9cfaa8a83b89eec48b4b0ee8c970e8b9f69f2089/v3_sd15_mm.safetensors",
+      "approx_size_gb": 1.67,
+      "sha256": null,
+      "format": "safetensors"
+    },
+    {
+      "id": "sd15-vae-ft-mse",
+      "display_name": "SD 1.5 VAE ft-mse (optional for noVAE checkpoints)",
+      "style": "realistic",
+      "kind": "vae",
+      "tier": "v1-optional",
+      "filename": "vae-ft-mse-840000-ema-pruned.safetensors",
+      "target_subdir": "models/vae",
+      "url": "https://huggingface.co/stabilityai/sd-vae-ft-mse-original/resolve/main/vae-ft-mse-840000-ema-pruned.safetensors",
+      "approx_size_gb": 0.33,
+      "sha256": null,
+      "format": "safetensors"
+    }
+  ]
+}

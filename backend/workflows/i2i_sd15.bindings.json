@@ -1,0 +1,21 @@
+{
+  "workflow_version": "1.0.0",
+  "mode": "i2i",
+  "params": {
+    "checkpoint": ["1", "ckpt_name"],
+    "positive": ["2", "text"],
+    "negative": ["3", "text"],
+    "input_image": ["4", "image"],
+    "width": ["5", "width"],
+    "height": ["5", "height"],
+    "seed": ["7", "seed"],
+    "steps": ["7", "steps"],
+    "cfg": ["7", "cfg"],
+    "denoise": ["7", "denoise"],
+    "sampler_name": ["7", "sampler_name"],
+    "scheduler": ["7", "scheduler"],
+    "filename_prefix": ["9", "filename_prefix"]
+  },
+  "output_node_id": "9",
+  "output_kind": "image"
+}
