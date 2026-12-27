@@ -16,6 +16,25 @@ $ComfyDir = Join-Path $RepoRoot "vendor\ComfyUI"
 $ManifestPath = Join-Path $PSScriptRoot "models_manifest.json"
 $Manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
 
+# Read optional HF_TOKEN from .env (or environment) without ever printing its value
+$HfToken = $env:HF_TOKEN
+$EnvFile = Join-Path $RepoRoot ".env"
+if (-not $HfToken -and (Test-Path $EnvFile)) {
+  foreach ($line in Get-Content $EnvFile) {
+    if ($line -match '^\s*HF_TOKEN\s*=\s*(.*)\s*$') {
+      $val = $Matches[1].Trim()
+      if (($val.StartsWith('"') -and $val.EndsWith('"')) -or ($val.StartsWith("'") -and $val.EndsWith("'"))) {
+        $val = $val.Substring(1, $val.Length - 2)
+      }
+      if ($val) { $HfToken = $val }
+      break
+    }
+  }
+}
+if ($HfToken) {
+  Write-Host "[OK] HF_TOKEN loaded from environment/.env (value hidden)." -ForegroundColor Green
+}
+
 if (-not (Test-Path $ComfyDir)) {
   throw "vendor\ComfyUI not found. Run scripts\setup_comfyui.ps1 first."
 }
@@ -64,9 +83,25 @@ foreach ($m in $Selected) {
     Write-Host "[SKIP] Already exists: $DestFile" -ForegroundColor Green
   } else {
     Write-Host "[DOWNLOAD] $($m.display_name) (~$($m.approx_size_gb) GB) ..." -ForegroundColor Yellow
-    curl.exe -L --fail -C - --retry 3 --retry-delay 5 -o "$PartFile" "$($m.url)"
-    if ($LASTEXITCODE -ne 0) {
-      throw "Download failed for $($m.id) (exit $LASTEXITCODE)."
+    $CurlCfg = $null
+    try {
+      $CurlArgs = @("-L", "--fail", "-C", "-", "--retry", "3", "--retry-delay", "5")
+      if ($HfToken -and $m.url -match '^https://([a-z0-9-]+\.)?huggingface\.co/') {
+        $CurlCfg = [System.IO.Path]::GetTempFileName()
+        $EscToken = $HfToken -replace '\\', '\\' -replace '"', '\"'
+        $Utf8NoBomCfg = New-Object System.Text.UTF8Encoding($false)
+        [System.IO.File]::WriteAllText($CurlCfg, "header = `"Authorization: Bearer $EscToken`"`n", $Utf8NoBomCfg)
+        $CurlArgs += @("-K", $CurlCfg)
+      }
+      $CurlArgs += @("-o", $PartFile, $m.url)
+      & curl.exe @CurlArgs
+      if ($LASTEXITCODE -ne 0) {
+        throw "Download failed for $($m.id) (exit $LASTEXITCODE)."
+      }
+    } finally {
+      if ($CurlCfg -and (Test-Path $CurlCfg)) {
+        Remove-Item -Path $CurlCfg -Force -ErrorAction SilentlyContinue
+      }
     }
     Move-Item -Path "$PartFile" -Destination "$DestFile" -Force
   }

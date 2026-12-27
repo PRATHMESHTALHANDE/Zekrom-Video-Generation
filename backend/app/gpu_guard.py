@@ -68,6 +68,7 @@ class GpuGuard:
         self._active_owner: str | None = None
         self._sleep = _SleepInhibitor()
         self._comfy_proc: subprocess.Popen[bytes] | None = None
+        self._current_comfy_device: str | None = None
         self._video_shots_since_restart = 0
         self._nvml_ready = False
         self._nvml_handle = None
@@ -197,12 +198,17 @@ class GpuGuard:
     # ------------------------------------------------------------------
     # ComfyUI supervisor & /free cleanup
     # ------------------------------------------------------------------
-    def comfy_launch_args(self) -> list[str]:
+    def comfy_launch_args(self, device: str = "gpu") -> list[str]:
         comfy_dir = self.settings.vendor_comfy_dir
         python_exe = comfy_dir / ".venv" / "Scripts" / "python.exe"
         if not python_exe.exists():
             python_exe = comfy_dir.parent / "python_embeded" / "python.exe"
         main_py = comfy_dir / "main.py"
+        device_flags = (
+            ["--cpu"]
+            if device == "cpu"
+            else ["--lowvram", "--force-fp16", "--reserve-vram", "0.5"]
+        )
         return [
             str(python_exe),
             str(main_py),
@@ -210,10 +216,7 @@ class GpuGuard:
             self.settings.comfy_host,
             "--port",
             str(self.settings.comfy_port),
-            "--lowvram",
-            "--force-fp16",
-            "--reserve-vram",
-            "0.5",
+            *device_flags,
             "--disable-smart-memory",
             "--cache-none",
             "--disable-auto-launch",
@@ -235,7 +238,22 @@ class GpuGuard:
         except Exception:
             return False
 
-    async def ensure_comfy_running(self, startup_timeout_sec: float = 90.0) -> None:
+    async def ensure_comfy_running(self, startup_timeout_sec: float = 90.0, device: str | None = None) -> None:
+        target_device = (device or self.settings.default_compute_device or "gpu").lower()
+        if target_device not in ("gpu", "cpu"):
+            target_device = "gpu"
+
+        # Restart managed ComfyUI cleanly if user switched between GPU and CPU
+        if (
+            self._comfy_proc is not None
+            and self._comfy_proc.poll() is None
+            and self._current_comfy_device is not None
+            and self._current_comfy_device != target_device
+        ):
+            logger.info("Switching ComfyUI device from %s -> %s", self._current_comfy_device, target_device)
+            await self.free_comfy_memory()
+            self.stop_comfy_process()
+
         if await self.comfy_reachable():
             return
         if not self.settings.autostart_comfy:
@@ -244,8 +262,8 @@ class GpuGuard:
                 "Start it or enable ZEKROM_AUTOSTART_COMFY=1."
             )
         if self._comfy_proc is None or self._comfy_proc.poll() is not None:
-            args = self.comfy_launch_args()
-            logger.info("Starting ComfyUI subprocess: %s", " ".join(args))
+            args = self.comfy_launch_args(device=target_device)
+            logger.info("Starting ComfyUI subprocess (%s): %s", target_device, " ".join(args))
             self.settings.ensure_dirs()
             log_dir = self.settings.data_dir / "logs"
             log_dir.mkdir(parents=True, exist_ok=True)
@@ -257,6 +275,7 @@ class GpuGuard:
                 stderr=subprocess.STDOUT,
                 shell=False,
             )
+            self._current_comfy_device = target_device
             log_file.close()
         deadline = time.monotonic() + startup_timeout_sec
         while time.monotonic() < deadline:
@@ -297,6 +316,7 @@ class GpuGuard:
                 except subprocess.TimeoutExpired:
                     self._comfy_proc.kill()
         self._comfy_proc = None
+        self._current_comfy_device = None
         self._video_shots_since_restart = 0
 
     async def note_video_shot_completed(self) -> bool:

@@ -1,19 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api, watchJob } from "../api/client";
-import type { AssetRecord, GenerationMode, JobSnapshot, StylePreset } from "../types/api";
+import type { AssetRecord, ComputeDevice, GenerationMode, JobSnapshot, StylePreset } from "../types/api";
 
 interface Props {
   ollamaModels: string[];
+  checkpoints: string[];
   defaultLlm: string;
   refAsset: AssetRecord | null;
   onSelectRef: (asset: AssetRecord | null) => void;
   onGenerated: () => void;
 }
 
-export const StudioTab: React.FC<Props> = ({ ollamaModels, defaultLlm, refAsset, onSelectRef, onGenerated }) => {
+export const StudioTab: React.FC<Props> = ({ ollamaModels, checkpoints, defaultLlm, refAsset, onSelectRef, onGenerated }) => {
   const [prompt, setPrompt] = useState("");
   const [mode, setMode] = useState<GenerationMode>("auto");
   const [style, setStyle] = useState<StylePreset>("anime");
+  const [device, setDevice] = useState<ComputeDevice>("gpu");
+  const [modelKey, setModelKey] = useState("");
   const [llmModel, setLlmModel] = useState(defaultLlm);
   const [llmTouched, setLlmTouched] = useState(false);
 
@@ -51,17 +54,18 @@ export const StudioTab: React.FC<Props> = ({ ollamaModels, defaultLlm, refAsset,
     unsubRef.current?.();
     try {
       const effectiveMode = mode === "auto" ? (refAsset ? "i2i" : "t2i") : mode;
-      const isVideo = effectiveMode === "t2v" || effectiveMode === "i2v";
       const res = await api.generate({
         mode: effectiveMode,
         prompt: prompt.trim(),
         style,
+        device,
+        model_key: modelKey || null,
         enhance_prompt: enhance,
         raw_prompt_override: rawOverride,
         input_image_id: refAsset?.asset_id ?? null,
         manual_image_description: manualDesc.trim() || null,
-        width: isVideo && height > 384 && width > 512 ? 512 : width,
-        height: isVideo && height > 384 ? 320 : height,
+        width,
+        height,
         duration_sec: duration,
         denoise,
         llm_model: llmModel || undefined,
@@ -120,6 +124,24 @@ export const StudioTab: React.FC<Props> = ({ ollamaModels, defaultLlm, refAsset,
             <select value={style} onChange={(e) => setStyle(e.target.value as StylePreset)}>
               <option value="anime">Anime (Counterfeit V3)</option>
               <option value="realistic">Realistic (Vision V6)</option>
+            </select>
+          </label>
+          <label className="field">
+            <span>Device</span>
+            <select value={device} onChange={(e) => setDevice(e.target.value as ComputeDevice)}>
+              <option value="gpu">GPU (RTX 3050 4 GB)</option>
+              <option value="cpu">CPU (System RAM)</option>
+            </select>
+          </label>
+          <label className="field">
+            <span>Checkpoint (Auto or Any)</span>
+            <select value={modelKey} onChange={(e) => setModelKey(e.target.value)}>
+              <option value="">Auto by Style</option>
+              {checkpoints.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
             </select>
           </label>
           <label className="field">

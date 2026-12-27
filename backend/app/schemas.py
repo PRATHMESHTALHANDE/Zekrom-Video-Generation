@@ -16,6 +16,7 @@ def utc_now_iso() -> str:
 # ---------------------------------------------------------------------------
 GenerationMode = Literal["auto", "t2i", "i2i", "t2v", "i2v"]
 StylePreset = Literal["anime", "realistic"]
+ComputeDevice = Literal["gpu", "cpu"]
 MotionClass = Literal["still_kb", "loop_hold", "limited_anime", "hero_i2v"]
 ShotStatus = Literal[
     "pending",
@@ -134,6 +135,7 @@ class ProjectManifest(BaseModel):
     title: str
     premise: str
     style: StylePreset = "anime"
+    device: ComputeDevice = "gpu"
     character_bible: str = ""
     character_token_block: str = ""
     width: int = 512
@@ -161,16 +163,17 @@ class GenerateRequest(BaseModel):
     raw_prompt_override: bool = False
     enhance_prompt: bool = True
     style: StylePreset = "anime"
+    device: ComputeDevice = "gpu"
     negative_prompt: str | None = None
     input_image_id: str | None = None
     manual_image_description: str | None = None
-    width: int = Field(default=512, ge=256, le=1024)
-    height: int = Field(default=512, ge=256, le=1024)
-    steps: int = Field(default=20, ge=4, le=50)
-    cfg: float = Field(default=7.0, ge=1.0, le=15.0)
+    width: int = Field(default=512, ge=256, le=2048)
+    height: int = Field(default=512, ge=256, le=2048)
+    steps: int = Field(default=20, ge=4, le=80)
+    cfg: float = Field(default=7.0, ge=1.0, le=20.0)
     seed: int = Field(default=-1, ge=-1, le=2_147_483_647)
-    fps: int = Field(default=8, ge=4, le=24)
-    duration_sec: float = Field(default=2.0, ge=1.0, le=5.0)
+    fps: int = Field(default=8, ge=4, le=30)
+    duration_sec: float = Field(default=2.0, ge=1.0, le=15.0)
     denoise: float = Field(default=0.65, ge=0.1, le=1.0)
     model_key: str | None = None
     llm_model: str | None = None
@@ -185,11 +188,12 @@ class CreateProjectRequest(BaseModel):
     title: str = Field(default="Untitled Story", min_length=1, max_length=160)
     premise: str = Field(min_length=1, max_length=3000)
     style: StylePreset = "anime"
+    device: ComputeDevice = "gpu"
     character_bible: str = Field(default="", max_length=400)
-    target_duration_sec: int = Field(default=24, ge=6, le=600)
-    width: int = Field(default=512, ge=256, le=768)
-    height: int = Field(default=320, ge=256, le=768)
-    fps: int = Field(default=8, ge=4, le=16)
+    target_duration_sec: int = Field(default=24, ge=6, le=1800)
+    width: int = Field(default=512, ge=256, le=1536)
+    height: int = Field(default=320, ge=256, le=1536)
+    fps: int = Field(default=8, ge=4, le=24)
     crossfade_sec: float = Field(default=0.0, ge=0.0, le=1.0)
     llm_model: str | None = None
 

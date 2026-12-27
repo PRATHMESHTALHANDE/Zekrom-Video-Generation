@@ -24,7 +24,7 @@ from app.services.pipeline_runner import JobHub, PipelineRunner
 
 def test_all_workflow_templates_are_api_format_and_inject_cleanly() -> None:
     wf_dir = Path(__file__).resolve().parents[1] / "backend" / "workflows"
-    for name in ("t2i_sd15", "i2i_sd15", "t2v_animatediff_sd15", "i2v_animatediff_sd15"):
+    for name in ("t2i_sd15", "i2i_sd15", "t2v_animatediff_sd15", "i2v_animatediff_sd15", "t2i_sdxl_lowvram"):
         tpl = load_workflow_template(wf_dir, name)
         injected = inject_workflow_params(tpl, {"positive": "test prompt unique", "seed": 777})
         # Ensure original template was NOT mutated

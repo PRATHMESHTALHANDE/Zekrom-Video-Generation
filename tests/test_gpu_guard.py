@@ -40,7 +40,7 @@ def test_gpu_guard_serializes_concurrent_jobs(tmp_path: Path) -> None:
 def test_comfy_launch_args_enforce_4gb_safety(tmp_path: Path) -> None:
     cfg = Settings(data_dir=tmp_path / "data", vendor_comfy_dir=tmp_path / "vendor" / "ComfyUI")
     guard = GpuGuard(cfg)
-    args = guard.comfy_launch_args()
+    args = guard.comfy_launch_args("gpu")
     assert "--listen" in args and "127.0.0.1" in args
     assert "--lowvram" in args
     assert "--force-fp16" in args
@@ -48,6 +48,11 @@ def test_comfy_launch_args_enforce_4gb_safety(tmp_path: Path) -> None:
     assert "--disable-smart-memory" in args
     assert "--cache-none" in args
     assert "--preview-method" in args and "none" in args
+
+    cpu_args = guard.comfy_launch_args("cpu")
+    assert "--cpu" in cpu_args
+    assert "--lowvram" not in cpu_args
+    assert "--force-fp16" not in cpu_args
 
 
 def test_ram_gate_flags_low_memory(tmp_path: Path) -> None:

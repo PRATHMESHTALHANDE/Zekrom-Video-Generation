@@ -1,24 +1,24 @@
 {
-  "note": "Exact commit SHAs are locked by scripts/setup_comfyui.ps1 on first install (never fabricate hashes). Re-run with -RespectLock to reproduce an exact environment.",
-  "cuda_wheel_index": "https://download.pytorch.org/whl/cu126",
-  "max_supported_driver_cuda": "12.6",
-  "repos": {
-    "ComfyUI": {
-      "url": "https://github.com/comfyanonymous/ComfyUI.git",
-      "ref": "master",
-      "commit": null
-    },
-    "ComfyUI-AnimateDiff-Evolved": {
-      "url": "https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved.git",
-      "ref": "main",
-      "commit": null,
-      "target_dir": "custom_nodes/ComfyUI-AnimateDiff-Evolved"
-    },
-    "ComfyUI-VideoHelperSuite": {
-      "url": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git",
-      "ref": "main",
-      "commit": null,
-      "target_dir": "custom_nodes/ComfyUI-VideoHelperSuite"
-    }
-  }
+    "note":  "Exact commit SHAs are locked by scripts/setup_comfyui.ps1 on first install (never fabricate hashes). Re-run with -RespectLock to reproduce an exact environment.",
+    "cuda_wheel_index":  "https://download.pytorch.org/whl/cu126",
+    "max_supported_driver_cuda":  "12.6",
+    "repos":  {
+                  "ComfyUI":  {
+                                  "url":  "https://github.com/comfyanonymous/ComfyUI.git",
+                                  "ref":  "master",
+                                  "commit":  "3640a9fa3db75e9cfc47a5f6f80e20f0ed6008ed"
+                              },
+                  "ComfyUI-AnimateDiff-Evolved":  {
+                                                      "url":  "https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved.git",
+                                                      "ref":  "main",
+                                                      "commit":  "9257651221002dcba0a12f9cff37e1944e58fb60",
+                                                      "target_dir":  "custom_nodes/ComfyUI-AnimateDiff-Evolved"
+                                                  },
+                  "ComfyUI-VideoHelperSuite":  {
+                                                   "url":  "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git",
+                                                   "ref":  "main",
+                                                   "commit":  "079c7abc852394afeec2f516696b13372e23fb35",
+                                                   "target_dir":  "custom_nodes/ComfyUI-VideoHelperSuite"
+                                               }
+              }
 }

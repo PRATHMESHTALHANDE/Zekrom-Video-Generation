@@ -114,6 +114,16 @@ class PipelineRunner:
             else self.settings.default_realistic_ckpt
         )
 
+    def _pick_t2i_workflow(self, checkpoint: str) -> str:
+        """Auto-route SDXL / >4GB checkpoints to tiled-VAE workflow so they fit 4 GB VRAM or CPU."""
+        low = checkpoint.lower()
+        if any(tag in low for tag in ("sdxl", "xl", "illustrious", "noobai", "pony", "lustify", "unfilteredai")):
+            return "t2i_sdxl_lowvram"
+        ckpt_path = self.settings.vendor_comfy_dir / "models" / "checkpoints" / checkpoint
+        if ckpt_path.exists() and ckpt_path.stat().st_size > 4_000_000_000:
+            return "t2i_sdxl_lowvram"
+        return "t2i_sd15"
+
     def _resolve_seed(self, seed: int) -> int:
         return seed if seed >= 0 else random.randint(1, 2_147_483_646)
 
@@ -135,6 +145,7 @@ class PipelineRunner:
             title=req.title,
             premise=req.premise,
             style=req.style,
+            device=req.device,
             character_bible=req.character_bible,
             character_token_block=req.character_bible,
             width=req.width,
@@ -267,8 +278,8 @@ class PipelineRunner:
                     await self.hub.emit(job_id, message=f"Warning: {ram_warn}")
 
                 # Phase B: ComfyUI
-                await self.hub.emit(job_id, status="running_comfy", phase="comfy_start", progress=0.3, message="Starting ComfyUI...")
-                await self.gpu_guard.ensure_comfy_running()
+                await self.hub.emit(job_id, status="running_comfy", phase="comfy_start", progress=0.3, message=f"Starting ComfyUI ({req.device.upper()})...")
+                await self.gpu_guard.ensure_comfy_running(device=req.device)
 
                 out_ext = ".mp4" if is_video else ".png"
                 out_name = f"zk_{mode}_{uuid.uuid4().hex[:8]}{out_ext}"
@@ -291,7 +302,8 @@ class PipelineRunner:
                     )
 
                 if mode == "t2i":
-                    tpl = load_workflow_template(self.settings.workflows_dir, "t2i_sd15")
+                    tpl_name = self._pick_t2i_workflow(ckpt)
+                    tpl = load_workflow_template(self.settings.workflows_dir, tpl_name)
                     params = {
                         "checkpoint": ckpt,
                         "positive": compiled.positive,
@@ -471,10 +483,9 @@ class PipelineRunner:
         cancel = self.hub.cancel_events[job_id]
         try:
             async with self.gpu_guard.acquire(f"animatic:{project_id}"):
-                await self.gpu_guard.unload_ollama_models()
-                await self.gpu_guard.ensure_comfy_running()
-
                 project = self.store.load_project(project_id)
+                await self.gpu_guard.unload_ollama_models()
+                await self.gpu_guard.ensure_comfy_running(device=project.device)
                 pdir = self.store.project_dir(project_id)
                 pdir.mkdir(parents=True, exist_ok=True)
 
@@ -596,10 +607,9 @@ class PipelineRunner:
         cancel = self.hub.cancel_events[job_id]
         try:
             async with self.gpu_guard.acquire(f"motion:{project_id}"):
-                await self.gpu_guard.unload_ollama_models()
-                await self.gpu_guard.ensure_comfy_running()
-
                 project = self.store.load_project(project_id)
+                await self.gpu_guard.unload_ollama_models()
+                await self.gpu_guard.ensure_comfy_running(device=project.device)
                 pdir = self.store.project_dir(project_id)
                 targets = [
                     s
@@ -636,7 +646,7 @@ class PipelineRunner:
 
                     try:
                         # CRITICAL: Ensure ComfyUI is alive after any prior adaptive restart!
-                        await self.gpu_guard.ensure_comfy_running()
+                        await self.gpu_guard.ensure_comfy_running(device=project.device)
 
                         # Bounded & ADJACENT last-frame continuation (max 2-3 hops to prevent drift spiral)
                         use_last_frame = (
@@ -690,7 +700,7 @@ class PipelineRunner:
                             if tier_idx > 0:
                                 await self.gpu_guard.free_comfy_memory()
                                 self.gpu_guard.stop_comfy_process()
-                                await self.gpu_guard.ensure_comfy_running()
+                                await self.gpu_guard.ensure_comfy_running(device=project.device)
                                 uploaded_name = await self.comfy.upload_image(seed_img)
 
                             frames = int(tier["frames"])

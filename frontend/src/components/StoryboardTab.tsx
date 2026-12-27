@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api, watchJob } from "../api/client";
-import type { JobSnapshot, MotionClass, ProjectManifest, StylePreset } from "../types/api";
+import type { ComputeDevice, JobSnapshot, MotionClass, ProjectManifest, StylePreset } from "../types/api";
 
 interface Props {
   onAssembled: () => void;
@@ -13,6 +13,7 @@ export const StoryboardTab: React.FC<Props> = ({ onAssembled }) => {
   const [premise, setPremise] = useState("");
   const [charBible, setCharBible] = useState("");
   const [style, setStyle] = useState<StylePreset>("anime");
+  const [device, setDevice] = useState<ComputeDevice>("gpu");
   const [targetDur, setTargetDur] = useState(24);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [job, setJob] = useState<JobSnapshot | null>(null);
@@ -69,6 +70,7 @@ export const StoryboardTab: React.FC<Props> = ({ onAssembled }) => {
         title: title.trim() || "Untitled Story",
         premise: premise.trim(),
         style,
+        device,
         character_bible: charBible.trim(),
         target_duration_sec: targetDur,
       });
@@ -119,6 +121,13 @@ export const StoryboardTab: React.FC<Props> = ({ onAssembled }) => {
             <select value={style} onChange={(e) => setStyle(e.target.value as StylePreset)}>
               <option value="anime">Anime</option>
               <option value="realistic">Realistic</option>
+            </select>
+          </label>
+          <label className="field">
+            <span>Device</span>
+            <select value={device} onChange={(e) => setDevice(e.target.value as ComputeDevice)}>
+              <option value="gpu">GPU (RTX 3050 4 GB)</option>
+              <option value="cpu">CPU (System RAM)</option>
             </select>
           </label>
           <label className="field">

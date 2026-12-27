@@ -1,5 +1,6 @@
 export type GenerationMode = "auto" | "t2i" | "i2i" | "t2v" | "i2v";
 export type StylePreset = "anime" | "realistic";
+export type ComputeDevice = "gpu" | "cpu";
 export type MotionClass = "still_kb" | "loop_hold" | "limited_anime" | "hero_i2v";
 
 export interface JobSnapshot {

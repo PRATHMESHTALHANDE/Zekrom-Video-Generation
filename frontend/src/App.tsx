@@ -11,6 +11,7 @@ export const App: React.FC = () => {
   const [tab, setTab] = useState<Tab>("studio");
   const [status, setStatus] = useState<SystemStatus | null>(null);
   const [ollamaModels, setOllamaModels] = useState<string[]>([]);
+  const [checkpoints, setCheckpoints] = useState<string[]>([]);
   const [defaultLlm, setDefaultLlm] = useState("huihui_ai/qwen3-abliterated:4b");
   const [assets, setAssets] = useState<AssetRecord[]>([]);
   const [refAsset, setRefAsset] = useState<AssetRecord | null>(null);
@@ -28,6 +29,7 @@ export const App: React.FC = () => {
     try {
       const m = await api.models();
       setOllamaModels(m.ollama_models);
+      setCheckpoints(m.checkpoints);
       if (m.defaults?.llm_model) setDefaultLlm(m.defaults.llm_model);
     } catch {
       /* ignore */
@@ -109,6 +111,7 @@ export const App: React.FC = () => {
         {tab === "studio" && (
           <StudioTab
             ollamaModels={ollamaModels}
+            checkpoints={checkpoints}
             defaultLlm={defaultLlm}
             refAsset={refAsset}
             onSelectRef={setRefAsset}

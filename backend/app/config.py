@@ -9,7 +9,12 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="ZEKROM_", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="ZEKROM_",
+        env_file=str(REPO_ROOT / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
     host: str = "127.0.0.1"
     port: int = 8000
@@ -28,7 +33,8 @@ class Settings(BaseSettings):
     comfy_port: int = 8188
     autostart_comfy: bool = False
 
-    # Model defaults (4 GB VRAM safe)
+    # Model defaults (4 GB VRAM safe; users may select any model or CPU mode)
+    default_compute_device: str = "gpu"
     llm_model: str = "huihui_ai/qwen3-abliterated:4b"
     vlm_model: str = "qwen3-vl:4b"
     default_anime_ckpt: str = "Counterfeit-V3.0_fp16.safetensors"
