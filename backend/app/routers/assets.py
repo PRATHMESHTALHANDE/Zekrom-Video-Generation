@@ -133,4 +133,17 @@ def build_assets_router() -> APIRouter:
             raise HTTPException(status_code=404, detail={"code": "ASSET_NOT_FOUND", "message": "Asset not found."})
         return FileResponse(target, headers={"X-Content-Type-Options": "nosniff"})
 
+    @api.delete("/assets/{source}/{filename}", dependencies=[Depends(verify_session_token)])
+    async def delete_asset(source: str, filename: str, request: Request) -> dict[str, bool]:
+        try:
+            target = request.app.state.store.resolve_asset_path(source, filename)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail={"code": "PATH_BLOCKED", "message": str(exc)})
+        if not target.exists() or not target.is_file() or filename.startswith("."):
+            raise HTTPException(status_code=404, detail={"code": "ASSET_NOT_FOUND", "message": "Asset not found."})
+        target.unlink(missing_ok=True)
+        meta_path = target.with_suffix(target.suffix + ".meta.json")
+        meta_path.unlink(missing_ok=True)
+        return {"deleted": True}
+
     return api

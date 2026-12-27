@@ -127,6 +127,9 @@ export const App: React.FC = () => {
               setRefAsset(asset);
               setTab("studio");
             }}
+            onDeleted={(asset) => {
+              if (refAsset?.asset_id === asset.asset_id) setRefAsset(null);
+            }}
           />
         )}
       </main>

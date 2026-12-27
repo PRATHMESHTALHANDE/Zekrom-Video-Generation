@@ -47,6 +47,14 @@ def test_svg_upload_rejected_and_png_accepted_with_nosniff(tmp_path: Path) -> No
     assert r_get.status_code == 200
     assert r_get.headers.get("x-content-type-options") == "nosniff"
 
+    # Delete requires session token and removes file cleanly
+    r_del_no_auth = client.delete(url)
+    assert r_del_no_auth.status_code == 403
+    r_del = client.delete(url, headers=headers)
+    assert r_del.status_code == 200
+    assert r_del.json() == {"deleted": True}
+    assert client.get(url).status_code == 404
+
 
 def test_path_traversal_blocked(tmp_path: Path) -> None:
     client = _make_client(tmp_path)

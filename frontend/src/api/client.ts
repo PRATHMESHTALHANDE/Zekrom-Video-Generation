@@ -31,6 +31,10 @@ export const api = {
     return reqJson<AssetRecord>("/api/upload", { method: "POST", body: fd });
   },
   listAssets: () => reqJson<AssetRecord[]>("/api/assets"),
+  deleteAsset: (source: "upload" | "output" | "project", filename: string) =>
+    reqJson<{ deleted: boolean }>(`/api/assets/${encodeURIComponent(source)}/${encodeURIComponent(filename)}`, {
+      method: "DELETE",
+    }),
   generate: (payload: Record<string, unknown>) =>
     reqJson<{ job_id: string; status: string }>("/api/generate", {
       method: "POST",
